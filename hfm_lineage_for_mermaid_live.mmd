@@ -1,0 +1,162 @@
+flowchart TB
+    subgraph ODS["ODS层-数据源"]
+        direction TB
+        A1["FTP_STAT_GEA_BS"]
+        A2["FTP_STAT_FPA_BS"]
+        A3["FTP_STAT_CANDY_BS"]
+        A4["FTP_STAT_GEA_PL"]
+        A5["FTP_STAT_FPA_PL"]
+        A6["FTP_STAT_CANDY_PL"]
+        A7["FTP_MGMT_GEA"]
+        A8["FTP_MGMT_FPA"]
+        A9["FTP_MGMT_CANDY"]
+        A10["supplement_stat"]
+        A11["supplement_mgmt"]
+        A12["FAGLFLEXT"]
+        A13["ZFI_EUHFM_BSEG"]
+        A14["ztab_mm001_10"]
+        A15["ztab_plant_aging"]
+        A16["ZRMM001_10_CCR"]
+        A17["zpbc_int_ap"]
+        A18["zpbc_int_ar"]
+        A19["zpbc_int_gl"]
+        A20["zpbc_asset"]
+    end
+
+    subgraph DWD["DWD层-明细层"]
+        direction TB
+        B1["FTP_补录法报_Total"]
+        B2["FTP_补录管报_Total"]
+        B3["DWD_GLOBALHFM_UPLOAD_STAT"]
+        B4["DWD_GLOBALHFM_UPLOAD_MGMT"]
+        B5["dwd_EUHFM_Trial_balance"]
+        B6["DWFMA_GHFM_TB"]
+        B7["dwi_EUHFM_Document"]
+        B8["DWFMA_GHFM_DOC_FCT"]
+        B9["DWFMA_SA_D_FCT"]
+        B10["DWFMA_CT_D_FCT"]
+        B11["DWFMA_FE_D_FCT"]
+        B12["DWFMA_OT_D_FCT"]
+        B13["DWFMA_PL_TOT_FCT_V"]
+        B14["DWFMA_GHFM_RP330A_D_FCT"]
+        B15["DWSFMA_GHFM_RP330_TOT_FCT"]
+        B16["DWD_EUHFM_INVENTORY"]
+        B17["DWDFMA_GHFM_INV_FCT"]
+        B18["DWDFMA_GHFM_AGING_FCT"]
+        B19["dwd_EUHFM_Asset"]
+    end
+
+    subgraph DWS["DWS层-汇总层"]
+        direction TB
+        C1["DWFMA_GHFM_TB_S_FCT"]
+        C2["DWFMA_GHFM_RP330_TOT_S_FCT"]
+        C3["INVENTORY_S_FCT"]
+        C4["DWS_EUHFM_AGING_TOTAL"]
+        C5["DWS_EUHFM_Asset"]
+    end
+
+    subgraph ADS["ADS层-应用层"]
+        direction TB
+        D1["ADSFMA_GHFM_TB_STAT_FCT"]
+        D2["ADSFMA_GHFM_TB_MGMT_FCT"]
+        D3["ADSFMA_GHFM_RP330_STAT_FCT"]
+        D4["ADSFMA_GHFM_RP330_MGMT_FCT"]
+        D5["ADS_INV_STAT"]
+        D6["ADS_INV_MGMT"]
+        D7["ADS_AGING_SUM_STAT"]
+        D8["ADS_AGING_SUM_MGMT"]
+        D9["ADS_ASSET_STAT"]
+        D10["ADS_ASSET_MGMT"]
+    end
+
+    subgraph ITF["ITF层-接口层"]
+        direction TB
+        E1["ITF_GLOBALHFM_UPLOAD_STAT"]
+        E2["ITF_GLOBALHFM_UPLOAD_MGMT"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    A4 --> B1
+    A5 --> B1
+    A6 --> B1
+    A10 --> B1
+    B1 --> B3
+
+    A7 --> B2
+    A8 --> B2
+    A9 --> B2
+    A11 --> B2
+    B2 --> B4
+
+    A12 --> B5
+    B5 --> B6
+    B3 --> B6
+    B4 --> B6
+
+    A13 --> B7
+    B7 --> B8
+    B3 --> B8
+    B4 --> B8
+
+    B8 --> B9
+    B8 --> B10
+    B8 --> B11
+    B8 --> B12
+    B9 --> B13
+    B10 --> B13
+    B11 --> B13
+    B12 --> B13
+
+    B10 --> B14
+    B14 --> B15
+    B3 --> B15
+    B4 --> B15
+
+    A14 --> B16
+    A15 --> B16
+    A16 --> B16
+    B16 --> B17
+    B3 --> B17
+    B4 --> B17
+
+    A17 --> B18
+    A18 --> B18
+    A19 --> B18
+    B3 --> B18
+    B4 --> B18
+
+    A20 --> B19
+
+    B6 --> C1
+    B15 --> C2
+    B17 --> C3
+    B18 --> C4
+    B19 --> C5
+
+    C1 --> D1
+    C1 --> D2
+    C2 --> D3
+    C2 --> D4
+    C3 --> D5
+    C3 --> D6
+    C4 --> D7
+    C4 --> D8
+    C5 --> D9
+    C5 --> D10
+
+    B3 --> E1
+    B4 --> E2
+
+    classDef ods fill:#e1f5fe,stroke:#01579b
+    classDef dwd fill:#fff3e0,stroke:#e65100
+    classDef dws fill:#e8f5e9,stroke:#2e7d32
+    classDef ads fill:#fce4ec,stroke:#c2185b
+    classDef itf fill:#f3e5f5,stroke:#7b1fa2
+
+    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A13,A14,A15,A16,A17,A18,A19,A20 ods
+    class B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19 dwd
+    class C1,C2,C3,C4,C5 dws
+    class D1,D2,D3,D4,D5,D6,D7,D8,D9,D10 ads
+    class E1,E2 itf

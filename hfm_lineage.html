@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>HFM数据传输血缘图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .mermaid { display: flex; justify-content: center; }
+        .legend { margin-top: 30px; text-align: center; }
+        .legend-item { display: inline-block; padding: 5px 15px; margin: 5px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HFM数据传输血缘关系图</h1>
+        <p>ODS → DWD → DWS → ADS → ITF</p>
+    </div>
+
+    <div class="mermaid">
+flowchart TB
+    subgraph ODS["ODS 层 (数据源)"]
+        direction TB
+        A1["FTP_STAT_GEA_BS"]
+        A2["FTP_STAT_FPA_BS"]
+        A3["FTP_STAT_CANDY_BS"]
+        A4["FTP_STAT_GEA_PL"]
+        A5["FTP_STAT_FPA_PL"]
+        A6["FTP_STAT_CANDY_PL"]
+        A7["FTP_MGMT_GEA"]
+        A8["FTP_MGMT_FPA"]
+        A9["FTP_MGMT_CANDY"]
+        A10["补录平台_法报"]
+        A11["补录平台_管报"]
+        A12["FAGLFLEXT"]
+        A13["ZFI_EUHFM_BSEG"]
+        A14["ztab_mm001_10"]
+        A15["ztab_plant_aging"]
+        A16["ZRMM001_10_CCR"]
+        A17["zpbc_int_ap_euahfm"]
+        A18["zpbc_int_ar_euahfm"]
+        A19["zpbc_int_gl_euahfm"]
+        A20["zpbc_asset_euhfm"]
+    end
+
+    subgraph DWD["DWD 层 (明细层)"]
+        direction TB
+        B1["FTP_补录平台_法报_Total"]
+        B2["FTP_补录平台_管报_Total"]
+        B3["DWD_GLOBALHFM_UPLOAD_STAT"]
+        B4["DWD_GLOBALHFM_UPLOAD_MGMT"]
+        B5["dwd_EUHFM_Trial_balance"]
+        B6["DWFMA_GHFM_TB"]
+        B7["dwi_EUHFM_Document"]
+        B8["DW.DWFMA_GHFM_DOC_FCT"]
+        B9["DW.DWFMA_SA_D_FCT"]
+        B10["DW.DWFMA_CT_D_FCT"]
+        B11["DW.DWFMA_FE_D_FCT"]
+        B12["DW.DWFMA_OT_D_FCT"]
+        B13["DW.DWFMA_PL_TOT_FCT_V"]
+        B14["DW.DWFMA_GHFM_RP330A_D_FCT"]
+        B15["DW.DWSFMA_GHFM_RP330_TOT_FCT"]
+        B16["DW.DWD_EUHFM_INVENTORY"]
+        B17["DW.DWDFMA_GHFM_INV_FCT"]
+        B18["DW.DWDFMA_GHFM_AGING_FCT"]
+        B19["dwd_EUHFM_Asset"]
+    end
+
+    subgraph DWS["DWS 层 (汇总层)"]
+        direction TB
+        C1["DW.DWFMA_GHFM_TB_S_FCT"]
+        C2["DW.DWFMA_GHFM_RP330_TOT_S_FCT"]
+        C3["DWFMA_INVENTORY_S_FCT"]
+        C4["DWS_EUHFM_AGING_TOTAL"]
+        C5["DWS_EUHFM_Asset"]
+    end
+
+    subgraph ADS["ADS 层 (应用层)"]
+        direction TB
+        D1["DW.ADSFMA_GHFM_TB_STAT_FCT"]
+        D2["DW.ADSFMA_GHFM_TB_MGMT_FCT"]
+        D3["DW.ADSFMA_GHFM_RP330_STAT_FCT"]
+        D4["DW.ADSFMA_GHFM_RP330_MGMT_FCT"]
+        D5["ADS_INV_STAT"]
+        D6["ADS_INV_MGMT"]
+        D7["ADS_AGING_SUM_STAT"]
+        D8["ADS_AGING_SUM_MGMT"]
+        D9["ADS_ASSET_STAT"]
+        D10["ADS_ASSET_MGMT"]
+    end
+
+    subgraph ITF["ITF 层 (接口层)"]
+        direction TB
+        E1["ITF_GLOBALHFM_UPLOAD_STAT"]
+        E2["ITF_GLOBALHFM_UPLOAD_MGMT"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    A4 --> B1
+    A5 --> B1
+    A6 --> B1
+    A10 --> B1
+    B1 --> B3
+
+    A7 --> B2
+    A8 --> B2
+    A9 --> B2
+    A11 --> B2
+    B2 --> B4
+
+    A12 --> B5
+    B5 --> B6
+    B3 --> B6
+    B4 --> B6
+
+    A13 --> B7
+    B7 --> B8
+    B3 --> B8
+    B4 --> B8
+
+    B8 --> B9
+    B8 --> B10
+    B8 --> B11
+    B8 --> B12
+    B9 --> B13
+    B10 --> B13
+    B11 --> B13
+    B12 --> B13
+
+    B10 --> B14
+    B14 --> B15
+    B3 --> B15
+    B4 --> B15
+
+    A14 --> B16
+    A15 --> B16
+    A16 --> B16
+    B16 --> B17
+    B3 --> B17
+    B4 --> B17
+
+    A17 --> B18
+    A18 --> B18
+    A19 --> B18
+    B3 --> B18
+    B4 --> B18
+
+    A20 --> B19
+
+    B6 --> C1
+    B15 --> C2
+    B17 --> C3
+    B18 --> C4
+    B19 --> C5
+
+    C1 --> D1
+    C1 --> D2
+    C2 --> D3
+    C2 --> D4
+    C3 --> D5
+    C3 --> D6
+    C4 --> D7
+    C4 --> D8
+    C5 --> D9
+    C5 --> D10
+
+    B3 --> E1
+    B4 --> E2
+
+    style ODS fill:#e1f5fe,stroke:#01579b
+    style DWD fill:#fff3e0,stroke:#e65100
+    style DWS fill:#e8f5e9,stroke:#2e7d32
+    style ADS fill:#fce4ec,stroke:#c2185b
+    style ITF fill:#f3e5f5,stroke:#7b1fa2
+    </div>
+
+    <div class="legend">
+        <h3>图例说明</h3>
+        <span class="legend-item" style="background:#e1f5fe; border:1px solid #01579b;">ODS 数据源层</span>
+        <span class="legend-item" style="background:#fff3e0; border:1px solid #e65100;">DWD 明细层</span>
+        <span class="legend-item" style="background:#e8f5e9; border:1px solid #2e7d32;">DWS 汇总层</span>
+        <span class="legend-item" style="background:#fce4ec; border:1px solid #c2185b;">ADS 应用层</span>
+        <span class="legend-item" style="background:#f3e5f5; border:1px solid #7b1fa2;">ITF 接口层</span>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+flowchart TB
+    subgraph ODS["ODS 层 (数据源)"]
+        direction TB
+        FTP_GEA_BS["FTP_STAT_GEA_BS"]
+        FTP_FPA_BS["FTP_STAT_FPA_BS"]
+        FTP_CANDY_BS["FTP_STAT_CANDY_BS"]
+        FTP_GEA_PL["FTP_STAT_GEA_PL"]
+        FTP_FPA_PL["FTP_STAT_FPA_PL"]
+        FTP_CANDY_PL["FTP_STAT_CANDY_PL"]
+        FTP_GEA_MGMT["FTP_MGMT_GEA"]
+        FTP_FPA_MGMT["FTP_MGMT_FPA"]
+        FTP_CANDY_MGMT["FTP_MGMT_CANDY"]
+        SUP_STAT["supplement_stat"]
+        SUP_MGMT["supplement_mgmt"]
+        SAP_BS["FAGLFLEXT"]
+        SAP_BSEG["ZFI_EUHFM_BSEG_ENTER"]
+        INV_MM001["ztab_mm001_10"]
+        INV_PLANT["ztab_plant_aging"]
+        INV_CCR["ZRMM001_10_CCR"]
+        AGING_AP["zpbc_int_ap_euahfm"]
+        AGING_AR["zpbc_int_ar_euahfm"]
+        AGING_GL["zpbc_int_gl_euahfm"]
+        ASSET["zpbc_asset_euhfm"]
+    end
+
+    subgraph DWD["DWD 层 (明细层)"]
+        direction TB
+        DWD_FTP_SUP_STAT["FTP_补录平台_法报_Total"]
+        DWD_FTP_SUP_MGMT["FTP_补录平台_管报_Total"]
+        DWD_UPLOAD_STAT["DWD_GLOBALHFM_UPLOAD_STAT"]
+        DWD_UPLOAD_MGMT["DWD_GLOBALHFM_UPLOAD_MGMT"]
+        DWD_TB["dwd_EUHFM_Trial_balance"]
+        DWD_GHFM_TB["DWFMA_GHFM_TB"]
+        DWD_DOC["dwi_EUHFM_Document"]
+        DWD_DOC_FCT["DW.DWFMA_GHFM_DOC_FCT"]
+        DWD_SA["DW.DWFMA_SA_D_FCT"]
+        DWD_CT["DW.DWFMA_CT_D_FCT"]
+        DWD_FE["DW.DWFMA_FE_D_FCT"]
+        DWD_OT["DW.DWFMA_OT_D_FCT"]
+        DWD_PL_TOT["DW.DWFMA_PL_TOT_FCT_V"]
+        DWD_330A["DW.DWFMA_GHFM_RP330A_D_FCT"]
+        DWD_330_TOT["DW.DWSFMA_GHFM_RP330_TOT_FCT"]
+        DWD_INV["DW.DWD_EUHFM_INVENTORY"]
+        DWD_INV_FCT["DW.DWDFMA_GHFM_INV_FCT"]
+        DWD_AGING_FCT["DW.DWDFMA_GHFM_AGING_FCT"]
+        DWD_ASSET["dwd_EUHFM_Asset"]
+    end
+
+    subgraph DWS["DWS 层 (汇总层)"]
+        direction TB
+        DWS_TB["DW.DWFMA_GHFM_TB_S_FCT"]
+        DWS_330["DW.DWFMA_GHFM_RP330_TOT_S_FCT"]
+        DWS_INV["DWFMA_INVENTORY_S_FCT"]
+        DWS_AGING["DWS_EUHFM_AGING_TOTAL"]
+        DWS_ASSET["DWS_EUHFM_Asset"]
+    end
+
+    subgraph ADS["ADS 层 (应用层)"]
+        direction TB
+        ADS_TB_STAT["DW.ADSFMA_GHFM_TB_STAT_FCT"]
+        ADS_TB_MGMT["DW.ADSFMA_GHFM_TB_MGMT_FCT"]
+        ADS_330_STAT["DW.ADSFMA_GHFM_RP330_STAT_FCT"]
+        ADS_330_MGMT["DW.ADSFMA_GHFM_RP330_MGMT_FCT"]
+        ADS_INV_STAT["ADS_INV_STAT"]
+        ADS_INV_MGMT["ADS_INV_MGMT"]
+        ADS_AGING_STAT["ADS_AGING_SUM_STAT"]
+        ADS_AGING_MGMT["ADS_AGING_SUM_MGMT"]
+        ADS_ASSET_STAT["ADS_ASSET_STAT"]
+        ADS_ASSET_MGMT["ADS_ASSET_MGMT"]
+    end
+
+    subgraph ITF["ITF 层 (接口层)"]
+        direction TB
+        ITF_STAT["ITF_GLOBALHFM_UPLOAD_STAT"]
+        ITF_MGMT["ITF_GLOBALHFM_UPLOAD_MGMT"]
+    end
+
+    %% FTP -> 汇总
+    FTP_GEA_BS --> DWD_FTP_SUP_STAT
+    FTP_FPA_BS --> DWD_FTP_SUP_STAT
+    FTP_CANDY_BS --> DWD_FTP_SUP_STAT
+    FTP_GEA_PL --> DWD_FTP_SUP_STAT
+    FTP_FPA_PL --> DWD_FTP_SUP_STAT
+    FTP_CANDY_PL --> DWD_FTP_SUP_STAT
+    SUP_STAT --> DWD_FTP_SUP_STAT
+    DWD_FTP_SUP_STAT --> DWD_UPLOAD_STAT
+
+    FTP_GEA_MGMT --> DWD_FTP_SUP_MGMT
+    FTP_FPA_MGMT --> DWD_FTP_SUP_MGMT
+    FTP_CANDY_MGMT --> DWD_FTP_SUP_MGMT
+    SUP_MGMT --> DWD_FTP_SUP_MGMT
+    DWD_FTP_SUP_MGMT --> DWD_UPLOAD_MGMT
+
+    %% SAP BS -> 科目余额
+    SAP_BS --> DWD_TB
+    DWD_TB --> DWD_GHFM_TB
+    DWD_UPLOAD_STAT --> DWD_GHFM_TB
+    DWD_UPLOAD_MGMT --> DWD_GHFM_TB
+
+    %% SAP BSEG -> 凭证明细
+    SAP_BSEG --> DWD_DOC
+    DWD_DOC --> DWD_DOC_FCT
+    DWD_UPLOAD_STAT --> DWD_DOC_FCT
+    DWD_UPLOAD_MGMT --> DWD_DOC_FCT
+
+    %% P&L处理
+    DWD_DOC_FCT --> DWD_SA
+    DWD_DOC_FCT --> DWD_CT
+    DWD_DOC_FCT --> DWD_FE
+    DWD_DOC_FCT --> DWD_OT
+    DWD_SA --> DWD_PL_TOT
+    DWD_CT --> DWD_PL_TOT
+    DWD_FE --> DWD_PL_TOT
+    DWD_OT --> DWD_PL_TOT
+
+    %% 330往来
+    DWD_CT --> DWD_330A
+    DWD_330A --> DWD_330_TOT
+    DWD_UPLOAD_STAT --> DWD_330_TOT
+    DWD_UPLOAD_MGMT --> DWD_330_TOT
+
+    %% 库存
+    INV_MM001 --> DWD_INV
+    INV_PLANT --> DWD_INV
+    INV_CCR --> DWD_INV
+    DWD_INV --> DWD_INV_FCT
+    DWD_UPLOAD_STAT --> DWD_INV_FCT
+    DWD_UPLOAD_MGMT --> DWD_INV_FCT
+
+    %% 账龄
+    AGING_AP --> DWD_AGING_FCT
+    AGING_AR --> DWD_AGING_FCT
+    AGING_GL --> DWD_AGING_FCT
+    DWD_UPLOAD_STAT --> DWD_AGING_FCT
+    DWD_UPLOAD_MGMT --> DWD_AGING_FCT
+
+    %% 资产
+    ASSET --> DWD_ASSET
+
+    %% DWD -> DWS
+    DWD_GHFM_TB --> DWS_TB
+    DWD_330_TOT --> DWS_330
+    DWD_INV_FCT --> DWS_INV
+    DWD_AGING_FCT --> DWS_AGING
+    DWD_ASSET --> DWS_ASSET
+
+    %% DWS -> ADS
+    DWS_TB --> ADS_TB_STAT
+    DWS_TB --> ADS_TB_MGMT
+    DWS_330 --> ADS_330_STAT
+    DWS_330 --> ADS_330_MGMT
+    DWS_INV --> ADS_INV_STAT
+    DWS_INV --> ADS_INV_MGMT
+    DWS_AGING --> ADS_AGING_STAT
+    DWS_AGING --> ADS_AGING_MGMT
+    DWS_ASSET --> ADS_ASSET_STAT
+    DWS_ASSET --> ADS_ASSET_MGMT
+
+    %% DWD -> ITF
+    DWD_UPLOAD_STAT --> ITF_STAT
+    DWD_UPLOAD_MGMT --> ITF_MGMT
+
+    %% 样式
+    classDef ods fill:#e1f5fe,stroke:#01579b
+    classDef dwd fill:#fff3e0,stroke:#e65100
+    classDef dws fill:#e8f5e9,stroke:#2e7d32
+    classDef ads fill:#fce4ec,stroke:#c2185b
+    classDef itf fill:#f3e5f5,stroke:#7b1fa2
+
+    class FTP_GEA_BS,FTP_FPA_BS,FTP_CANDY_BS,FTP_GEA_PL,FTP_FPA_PL,FTP_CANDY_PL,FTP_GEA_MGMT,FTP_FPA_MGMT,FTP_CANDY_MGMT,SUP_STAT,SUP_MGMT,SAP_BS,SAP_BSEG,INV_MM001,INV_PLANT,INV_CCR,AGING_AP,AGING_AR,AGING_GL,ASSET ods
+    class DWD_FTP_SUP_STAT,DWD_FTP_SUP_MGMT,DWD_UPLOAD_STAT,DWD_UPLOAD_MGMT,DWD_TB,DWD_GHFM_TB,DWD_DOC,DWD_DOC_FCT,DWD_SA,DWD_CT,DWD_FE,DWD_OT,DWD_PL_TOT,DWD_330A,DWD_330_TOT,DWD_INV,DWD_INV_FCT,DWD_AGING_FCT,DWD_ASSET dwd
+    class DWS_TB,DWS_330,DWS_INV,DWS_AGING,DWS_ASSET dws
+    class ADS_TB_STAT,ADS_TB_MGMT,ADS_330_STAT,ADS_330_MGMT,ADS_INV_STAT,ADS_INV_MGMT,ADS_AGING_STAT,ADS_AGING_MGMT,ADS_ASSET_STAT,ADS_ASSET_MGMT ads
+    class ITF_STAT,ITF_MGMT itf
